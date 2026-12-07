@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c3b2a">
+  <title>Angelito · Intercambio de regalos secreto</title>
+  <meta name="description" content="Organiza tu Angelito: sorteo secreto, ruleta y preferencias de regalo.">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="page">
+    <div class="garland" aria-hidden="true"></div>
+    <main class="container">
+      <header class="topbar">
+        <a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="38" height="38"> Angelito</a>
+        <a class="btn ghost-light small" href="/admin">Soy el organizador</a>
+      </header>
+
+      <section class="hero">
+        <div class="gift-big" aria-hidden="true">🎁</div>
+        <h1>Tu <span class="accent">Angelito</span> secreto,<br>sin complicaciones</h1>
+        <p class="sub">Organiza el intercambio de regalos de tu familia, amigos o trabajo: sorteo justo, ruleta divertida y cada quien descubre a su persona en secreto.</p>
+      </section>
+
+      <section class="cta-grid">
+        <article class="card cta-card">
+          <span class="emoji" aria-hidden="true">🎄</span>
+          <h2>Soy el organizador</h2>
+          <p class="lead">Crea el evento, agrega a los participantes, define las familias que no pueden regalarse entre sí y realiza el sorteo.</p>
+          <a class="btn" href="/admin#/events/new">Crear un Angelito</a>
+          <a class="btn ghost small" href="/admin">Entrar a mi panel</a>
+        </article>
+        <article class="card cta-card">
+          <span class="emoji" aria-hidden="true">🎅</span>
+          <h2>Soy participante</h2>
+          <p class="lead">Pega el enlace que te compartió el organizador para ver tu evento, entrar con tu código o consultar a quién te tocó.</p>
+          <form id="link-form" class="stack" novalidate>
+            <div class="field">
+              <label for="link">Enlace de tu Angelito</label>
+              <input class="input" id="link" name="link" type="text" inputmode="url" autocomplete="off" placeholder="https://…/e/…">
+            </div>
+            <button class="btn green block" type="submit">Ir a mi Angelito</button>
+          </form>
+        </article>
+      </section>
+
+      <section class="how" aria-label="Cómo funciona">
+        <div class="how-step"><span class="num">1</span><h3>Se organiza</h3><p>El organizador crea el evento, agrega a todos y configura las exclusiones.</p></div>
+        <div class="how-step"><span class="num">2</span><h3>Se sortea</h3><p>El sistema asigna a cada persona un destinatario válido. Ni el organizador sabe quién le tocó a quién.</p></div>
+        <div class="how-step"><span class="num">3</span><h3>Se descubre</h3><p>Cada participante usa su código, gira la ruleta y conoce los gustos de su Angelito.</p></div>
+      </section>
+    </main>
+    <footer class="site-footer">Designed by Daniel Morel</footer>
+  </div>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

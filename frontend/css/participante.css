@@ -1,0 +1,32 @@
+/* =========================================================
+   Pantallas de participantes: acceso, registro, preferencias
+   ========================================================= */
+.hello { font-weight: 600; font-size: .92rem; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.on-dark { color: #fff; }
+.big-emoji { font-size: 3rem; line-height: 1; margin-bottom: 8px; }
+.emoji-title { font-size: 2rem; }
+.grow { flex: 1; min-width: 0; }
+.back-link { display: inline-block; color: rgba(255, 255, 255, .85); text-decoration: none; font-weight: 600; margin-bottom: 4px; }
+.back-link:hover { color: var(--gold-300); }
+.eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: .78rem; font-weight: 700; color: var(--red-600); margin: 0 0 4px; }
+.center-row { justify-content: center; }
+.loading.dark { color: var(--green-800); padding: 30px 0; }
+.loading.dark .spinner { border-color: rgba(0, 0, 0, .12); border-top-color: var(--green-700); }
+
+/* Tarjeta del evento */
+.event-hero { background: linear-gradient(160deg, #fffaf1 0%, #fdf1cc 100%); overflow: hidden; }
+.event-hero::after {
+  content: "❄"; position: absolute; right: -10px; top: -22px; font-size: 7rem; color: rgba(31, 132, 80, .08); transform: rotate(15deg);
+}
+.event-hero-top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; position: relative; z-index: 1; }
+.event-hero h1 { margin: 0; font-size: clamp(1.5rem, 5vw, 2.1rem); }
+.event-emoji { font-size: 2.8rem; animation: bob 3s ease-in-out infinite; }
+.budget-pill { display: inline-block; background: var(--green-700); color: #fff; font-weight: 700; padding: 6px 16px; border-radius: 999px; font-size: .95rem; position: relative; z-index: 1; }
+.instructions { margin-top: 14px; padding: 12px 14px; background: rgba(255, 255, 255, .75); border-radius: var(--radius-sm); border-left: 4px solid var(--gold-400); font-size: .95rem; position: relative; z-index: 1; }
+.instructions p { margin: 6px 0 0; overflow-wrap: anywhere; }
+
+.access-card { animation: rise .35s var(--ease) both; }
+select.input option { color: var(--ink); }
+
+/* Formulario de preferencias */
+.prefs-form .input { font-size: 1rem; }
