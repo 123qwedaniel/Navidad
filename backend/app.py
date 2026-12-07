@@ -29,7 +29,7 @@ def create_app(overrides: dict | None = None) -> Flask:
     if overrides:
         app.config.update(overrides)
 
-    init_db(app.config["DATABASE"])
+    init_db(app.config)
     app.teardown_appcontext(close_db)
     app.register_blueprint(admin_routes.bp)
     app.register_blueprint(participant_routes.bp)

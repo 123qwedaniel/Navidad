@@ -17,9 +17,11 @@ PREF_FIELDS = {
 
 
 # ----------------------------------------------------------------- eventos
-def get_owned_event(event_id: int, admin_id: int):
-    row = get_db().execute(
-        "SELECT * FROM events WHERE id = ? AND admin_id = ?", (event_id, admin_id)
+def get_owned_event(event_id: int, admin_id: int, *, for_update: bool = False):
+    db = get_db()
+    lock = " FOR UPDATE" if for_update and db.engine == "mysql" else ""
+    row = db.execute(
+        f"SELECT * FROM events WHERE id = ? AND admin_id = ?{lock}", (event_id, admin_id)
     ).fetchone()
     if row is None:
         # Misma respuesta si no existe o es de otro administrador (no revelar existencia).
@@ -95,7 +97,7 @@ def participants_admin_view(event_id: int) -> List[dict]:
            FROM participants p
            LEFT JOIN invite_codes c ON c.participant_id = p.id AND c.used_at IS NULL
            LEFT JOIN preferences pr ON pr.participant_id = p.id
-           WHERE p.event_id = ? ORDER BY p.name COLLATE NOCASE""",
+           WHERE p.event_id = ? ORDER BY p.name""",
         (event_id,),
     ).fetchall()
     result = []
@@ -156,13 +158,23 @@ def save_preferences(participant_id: int, prefs: Dict[str, str]) -> dict:
         return current
     stamp = now_iso()
     columns = list(PREF_FIELDS)
-    db.execute(
-        f"""INSERT INTO preferences (participant_id, {', '.join(columns)}, updated_at)
-            VALUES (?, {', '.join('?' for _ in columns)}, ?)
-            ON CONFLICT(participant_id) DO UPDATE SET
-            {', '.join(f'{c}=excluded.{c}' for c in columns)}, updated_at=excluded.updated_at""",
-        (participant_id, *[prefs[c] for c in columns], stamp),
-    )
+    vals = [prefs[c] for c in columns]
+    if db.engine == "mysql":
+        db.execute(
+            f"""INSERT INTO preferences (participant_id, {', '.join(columns)}, updated_at)
+                VALUES (?, {', '.join('?' for _ in columns)}, ?)
+                ON DUPLICATE KEY UPDATE
+                {', '.join(f'{c}=?' for c in columns)}, updated_at=?""",
+            (participant_id, *vals, stamp, *vals, stamp),
+        )
+    else:
+        db.execute(
+            f"""INSERT INTO preferences (participant_id, {', '.join(columns)}, updated_at)
+                VALUES (?, {', '.join('?' for _ in columns)}, ?)
+                ON CONFLICT(participant_id) DO UPDATE SET
+                {', '.join(f'{c}=excluded.{c}' for c in columns)}, updated_at=excluded.updated_at""",
+            (participant_id, *vals, stamp),
+        )
     prefs = dict(prefs)
     prefs["updated_at"] = stamp
     return prefs

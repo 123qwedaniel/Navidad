@@ -198,7 +198,7 @@ def client_ip() -> str:
 def _failures(key: str, window: int) -> list:
     since = int(time.time()) - window
     rows = get_db().execute(
-        "SELECT created_at FROM login_attempts WHERE key = ? AND created_at > ? ORDER BY created_at",
+        "SELECT created_at FROM login_attempts WHERE attempt_key = ? AND created_at > ? ORDER BY created_at",
         (key, since),
     ).fetchall()
     return [r["created_at"] for r in rows]
@@ -223,8 +223,8 @@ def enforce_rate_limit(identity_key: str) -> None:
 def register_failure(identity_key: str) -> None:
     db = get_db()
     now = int(time.time())
-    db.execute("INSERT INTO login_attempts (key, created_at) VALUES (?, ?)", (identity_key, now))
-    db.execute("INSERT INTO login_attempts (key, created_at) VALUES (?, ?)", ("ip:" + client_ip(), now))
+    db.execute("INSERT INTO login_attempts (attempt_key, created_at) VALUES (?, ?)", (identity_key, now))
+    db.execute("INSERT INTO login_attempts (attempt_key, created_at) VALUES (?, ?)", ("ip:" + client_ip(), now))
     db.execute(
         "DELETE FROM login_attempts WHERE created_at < ?",
         (now - 2 * current_app.config["ATTEMPT_WINDOW_SECONDS"],),
@@ -232,4 +232,4 @@ def register_failure(identity_key: str) -> None:
 
 
 def clear_failures(identity_key: str) -> None:
-    get_db().execute("DELETE FROM login_attempts WHERE key = ?", (identity_key,))
+    get_db().execute("DELETE FROM login_attempts WHERE attempt_key = ?", (identity_key,))

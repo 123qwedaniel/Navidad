@@ -15,7 +15,17 @@ def _flag(name: str, default: bool) -> bool:
 class Config:
     # Rutas
     FRONTEND_DIR = str(BASE_DIR / "frontend")
+
+    # Base de datos: "sqlite" (por defecto en local) o "mysql" (servidor Ubuntu)
+    DB_ENGINE = os.environ.get("DB_ENGINE", "sqlite").strip().lower()
     DATABASE = os.environ.get("ANGELITO_DB", str(BASE_DIR / "database" / "angelito.db"))
+
+    # Parámetros de MySQL (usados cuando DB_ENGINE=mysql)
+    MYSQL_HOST = os.environ.get("MYSQL_HOST", "127.0.0.1")
+    MYSQL_PORT = int(os.environ.get("MYSQL_PORT", "3306"))
+    MYSQL_USER = os.environ.get("MYSQL_USER", "angelito_user")
+    MYSQL_PASSWORD = os.environ.get("MYSQL_PASSWORD", "")
+    MYSQL_DATABASE = os.environ.get("MYSQL_DATABASE", "angelito")
 
     # Servidor
     HOST = os.environ.get("ANGELITO_HOST", "127.0.0.1")

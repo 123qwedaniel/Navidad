@@ -82,7 +82,7 @@ def public_event(token):
     data["participants"] = []
     if event["status"] != "draft":
         rows = get_db().execute(
-            "SELECT id, name, registered_at, pin_hash FROM participants WHERE event_id = ? ORDER BY name COLLATE NOCASE",
+            "SELECT id, name, registered_at, pin_hash FROM participants WHERE event_id = ? ORDER BY name",
             (event["id"],),
         ).fetchall()
         data["participants"] = [
@@ -132,7 +132,8 @@ def register(token):
         raise ApiError(409, "Este nombre ya está registrado. Inicia sesión con tu PIN o usa «Olvidé mi PIN».")
     _consume_code(participant, data.get("code"), "register", rate_key)
     with transaction() as db:
-        fresh = db.execute("SELECT * FROM participants WHERE id = ?", (participant["id"],)).fetchone()
+        lock = " FOR UPDATE" if db.engine == "mysql" else ""
+        fresh = db.execute(f"SELECT * FROM participants WHERE id = ?{lock}", (participant["id"],)).fetchone()
         if fresh["registered_at"]:
             raise ApiError(409, "Este nombre ya está registrado.")
         used = db.execute(
@@ -163,6 +164,8 @@ def recover(token):
         raise ApiError(409, "Este nombre aún no se ha registrado. Usa la opción «Primera vez».")
     _consume_code(participant, data.get("code"), "reset", rate_key)
     with transaction() as db:
+        if db.engine == "mysql":
+            db.execute("SELECT id FROM participants WHERE id = ? FOR UPDATE", (participant["id"],)).fetchone()
         used = db.execute(
             "UPDATE invite_codes SET used_at = ?, code_plain = NULL WHERE participant_id = ? AND used_at IS NULL AND purpose = 'reset'",
             (now_iso(), participant["id"]),
@@ -242,7 +245,7 @@ def roulette_names():
     """Nombres para dibujar la ruleta. No incluye ninguna asignación."""
     _event_open(g.participant["event_status"])
     rows = get_db().execute(
-        "SELECT name FROM participants WHERE event_id = ? AND id <> ? ORDER BY name COLLATE NOCASE",
+        "SELECT name FROM participants WHERE event_id = ? AND id <> ? ORDER BY name",
         (g.participant["event_id"], g.participant["id"]),
     ).fetchall()
     return jsonify({"names": [r["name"] for r in rows], "revealed": g.participant["revealed_at"] is not None})

@@ -118,13 +118,21 @@ Al iniciar, la base de datos `database/angelito.db` se crea automáticamente. Ab
 
 | Variable | Valor por defecto | Descripción |
 |---|---|---|
-| `ANGELITO_HOST` | `127.0.0.1` | Dirección de escucha (usa `0.0.0.0` para red local) |
+| `DB_ENGINE` | `sqlite` | Motor de base de datos: `sqlite` (local) o `mysql` (servidor Ubuntu) |
+| `MYSQL_HOST` | `127.0.0.1` | Host del servidor MySQL (si `DB_ENGINE=mysql`) |
+| `MYSQL_PORT` | `3306` | Puerto de MySQL |
+| `MYSQL_USER` | `angelito_user` | Usuario de MySQL |
+| `MYSQL_PASSWORD` | *(vacío)* | Contraseña del usuario de MySQL |
+| `MYSQL_DATABASE` | `angelito` | Nombre de la base de datos en MySQL |
+| `ANGELITO_HOST` | `127.0.0.1` | Dirección de escucha local |
 | `ANGELITO_PORT` | `5000` | Puerto del servidor |
-| `ANGELITO_DB` | `database/angelito.db` | Ruta al archivo SQLite |
+| `ANGELITO_DB` | `database/angelito.db` | Ruta al archivo SQLite (si `DB_ENGINE=sqlite`) |
 | `ANGELITO_HTTPS` | `0` | Pon `1` detrás de HTTPS para marcar las cookies como `Secure` |
 | `ANGELITO_ALLOW_ADMIN_SIGNUP` | `1` | Pon `0` en producción tras crear tu cuenta de administrador |
-| `ANGELITO_TRUST_PROXY` | `0` | Pon `1` si despliegas detrás de un proxy inverso de confianza |
+| `ANGELITO_TRUST_PROXY` | `0` | Pon `1` detrás de Nginx u otro proxy inverso |
 | `ANGELITO_DEBUG` | `0` | Pon `1` solo para desarrollo local |
+
+Consulta [.env.example](.env.example) como plantilla para producción en Ubuntu con MySQL.
 
 ---
 

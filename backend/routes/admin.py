@@ -210,7 +210,7 @@ def create_event():
         raise ApiError(400, f"Máximo {current_app.config['MAX_PARTICIPANTS']} participantes.")
     names = _unique_names(names)
     with transaction() as db:
-        count = db.execute("SELECT COUNT(*) FROM events WHERE admin_id = ?", (g.admin["id"],)).fetchone()[0]
+        count = db.execute("SELECT COUNT(*) AS cnt FROM events WHERE admin_id = ?", (g.admin["id"],)).fetchone()["cnt"]
         if count >= current_app.config["MAX_EVENTS_PER_ADMIN"]:
             raise ApiError(409, "Alcanzaste el máximo de eventos permitidos.")
         stamp = now_iso()
@@ -305,7 +305,7 @@ def add_participants(event_id):
     if not isinstance(names, list) or not names:
         raise ApiError(400, "Indica al menos un nombre.")
     with transaction() as db:
-        event = models.get_owned_event(event_id, g.admin["id"])
+        event = models.get_owned_event(event_id, g.admin["id"], for_update=True)
         _require_draft(event)
         existing = [r["name"] for r in db.execute("SELECT name FROM participants WHERE event_id = ?", (event_id,))]
         if len(existing) + len(names) > current_app.config["MAX_PARTICIPANTS"]:
@@ -322,7 +322,7 @@ def add_participants(event_id):
 def update_participant(event_id, pid):
     data = get_json()
     with transaction() as db:
-        event = models.get_owned_event(event_id, g.admin["id"])
+        event = models.get_owned_event(event_id, g.admin["id"], for_update=True)
         participant = models.get_event_participant(event_id, pid)
         if "name" in data:
             others = [r["name"] for r in db.execute("SELECT name FROM participants WHERE event_id = ? AND id <> ?", (event_id, pid))]
@@ -343,7 +343,7 @@ def update_participant(event_id, pid):
 @admin_required
 def delete_participant(event_id, pid):
     with transaction() as db:
-        event = models.get_owned_event(event_id, g.admin["id"])
+        event = models.get_owned_event(event_id, g.admin["id"], for_update=True)
         _require_draft(event)
         models.get_event_participant(event_id, pid)
         db.execute("DELETE FROM participants WHERE id = ?", (pid,))
@@ -354,12 +354,11 @@ def delete_participant(event_id, pid):
 @admin_required
 def reset_access(event_id, pid):
     """Genera un código nuevo: para registrarse (si nunca entró) o para elegir un PIN nuevo."""
-    with transaction():
-        event = models.get_owned_event(event_id, g.admin["id"])
+    with transaction() as db:
+        event = models.get_owned_event(event_id, g.admin["id"], for_update=True)
         if event["status"] == "draft":
             raise ApiError(409, "Los códigos se generan al realizar el sorteo.")
         participant = models.get_event_participant(event_id, pid)
-        db = get_db()
         if participant["registered_at"]:
             db.execute("UPDATE participants SET pin_hash = NULL WHERE id = ?", (pid,))
             destroy_subject_sessions("participant", pid)
@@ -432,7 +431,7 @@ def add_exclusion(event_id):
         pairs = [(giver, receiver)] + ([(receiver, giver)] if both else [])
         for a, b in pairs:
             db.execute(
-                "INSERT OR IGNORE INTO exclusions (event_id, giver_id, receiver_id) VALUES (?,?,?)", (event_id, a, b)
+                f"{'INSERT IGNORE' if db.engine == 'mysql' else 'INSERT OR IGNORE'} INTO exclusions (event_id, giver_id, receiver_id) VALUES (?,?,?)", (event_id, a, b)
             )
     return jsonify({"ok": True}), 201
 
@@ -465,7 +464,7 @@ def run_draw(event_id):
     if data.get("confirm") is not True:
         raise ApiError(400, "Debes confirmar el sorteo.")
     with transaction() as db:
-        event = models.get_owned_event(event_id, g.admin["id"])
+        event = models.get_owned_event(event_id, g.admin["id"], for_update=True)
         _require_draft(event)  # dentro de la transacción: evita sorteos dobles
         participants = models.participants_for_draw(event_id)
         if len(participants) < current_app.config["MIN_PARTICIPANTS"]:

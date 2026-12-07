@@ -641,5 +641,44 @@ class StaticTests(ApiTestCase):
                 self.assertEqual(resp.status_code, 404, path)
 
 
+class MySQLCompatibilityTests(unittest.TestCase):
+    def test_mysql_schema_and_placeholder_translation(self):
+        from backend.database import MYSQL_TABLES, MYSQL_TRIGGERS, MySQLDB
+
+        self.assertEqual(len(MYSQL_TABLES), 10)
+        self.assertEqual(set(MYSQL_TRIGGERS), {"assignments_no_update", "assignments_no_delete"})
+        for ddl in MYSQL_TABLES:
+            self.assertNotIn("AUTOINCREMENT", ddl)
+            self.assertNotIn("COLLATE NOCASE", ddl)
+            self.assertIn("ENGINE=InnoDB", ddl)
+            self.assertIn("utf8mb4_unicode_ci", ddl)
+
+        # Verificar que MySQLDB traduce '?' -> '%s' y escapa '%' literales.
+        executed = []
+
+        class FakeCursor:
+            def execute(self, sql, params=None):
+                executed.append((sql, params))
+
+            def close(self):
+                pass
+
+        class FakeConn:
+            def cursor(self):
+                return FakeCursor()
+
+            def close(self):
+                pass
+
+        wrapper = MySQLDB.__new__(MySQLDB)
+        wrapper._conn = FakeConn()
+        wrapper._cursors = []
+        wrapper.execute("SELECT * FROM admins WHERE username = ? AND display_name <> '100%'", ("ana",))
+        self.assertEqual(executed[0], ("SELECT * FROM admins WHERE username = %s AND display_name <> '100%%'", ("ana",)))
+        wrapper.execute("SELECT 1")
+        self.assertEqual(executed[1], ("SELECT 1", None))
+        wrapper.close()
+
+
 if __name__ == "__main__":
     unittest.main()
